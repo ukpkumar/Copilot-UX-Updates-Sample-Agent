@@ -1,19 +1,49 @@
-# ServiceNow Copilot Change Intelligence
+# Copilot Update Change Intelligence with Native Copilot UX
 
-Native Microsoft 365 Copilot UX component built with **SharePoint Framework 1.24.1**. It presents existing Microsoft Copilot update data as a ServiceNow-style change portfolio with metrics, filters, work-queue records, details, and inline/fullscreen display modes.
+Native Microsoft 365 Copilot UX component built with **SharePoint Framework 1.24.1**. It presents bundled Microsoft Copilot update records as an interactive change portfolio with metrics, filters, work-queue records, details, and inline/fullscreen display modes.
 
 This implementation follows Microsoft’s native [Copilot UX component](https://learn.microsoft.com/sharepoint/dev/spfx/copilot/get-started/build-your-first-copilot-app) model. It does **not** require an MCP server, Azure Container Apps, or an API key.
 
+> [!IMPORTANT]
+> This lab does **not** connect to ServiceNow. It does not install a ServiceNow connector, call a ServiceNow API, or use a ServiceNow MCP server. The records are bundled sample data derived from public Microsoft Copilot update information. The repository name, generated package name, and some source identifiers retain `ServiceNow` from the original UI prototype; those names describe the work-queue visual style only and are not evidence of an integration.
+
+## Why use a Copilot UX component?
+
+A normal Copilot response is primarily conversational text. A Copilot UX component adds a purpose-built visual surface inside the conversation when users need to inspect, filter, compare, or select structured information.
+
+This sample demonstrates the following benefits:
+
+- **Native conversational UI**: the dashboard renders inside Microsoft 365 Copilot instead of opening a separate application.
+- **Structured information at a glance**: KPIs, filters, status distribution, and work-queue rows complement the model’s natural-language response.
+- **Progressive detail**: users can move from a portfolio summary to one selected update without losing conversational context.
+- **User-controlled grounding**: selecting **Submit ticket to Copilot** publishes the visible record as model context and starts a follow-up only after the user chooses the action.
+- **Reusable host integration**: the same component supports inline and fullscreen modes and adapts to the host theme.
+- **Code-first packaging**: the SPFx component and its code-first declarative agent are built and deployed together through one `.sppkg`.
+- **Safe lab experience**: bundled records allow the complete UX, packaging, and deployment flow to be tested without external systems or credentials.
+
+## What this solution does
+
+At a high level, the implementation:
+
+1. Defines a code-first declarative agent and a callable Copilot UX tool.
+2. Uses an SPFx `BaseCopilotComponent` to render a native interactive dashboard.
+3. Loads bundled Microsoft Copilot update records from the solution.
+4. Applies model-supplied and user-selected filters in the component.
+5. Lets the user inspect one update in a detail panel.
+6. Sends the selected record back to the Copilot conversation as model context and a user-triggered follow-up.
+7. Builds the component and declarative-agent assets into a SharePoint `.sppkg`.
+8. Deploys the package through the tenant App Catalog for use in Microsoft 365 Copilot.
+
 <p align="center">
-  <img src="./assets/screenshots/servicenow-copilot-ux-workbench.png" alt="ServiceNow Copilot Change Intelligence running as a native component in Copilot Workbench" width="1200">
+  <img src="./assets/screenshots/servicenow-copilot-ux-workbench.png" alt="Copilot update change portfolio running as a native component in Copilot Workbench" width="1200">
 </p>
 <p align="center"><sub>Native SPFx Copilot UX running in the tenant Copilot Workbench with filtered Copilot Studio change records.</sub></p>
 
-### Agent screenshots
+### Copilot UX screenshots
 
 | Change portfolio | Selected change details | Fullscreen experience |
 |---|---|---|
-| <img src="./assets/screenshots/servicenow-copilot-ux-workbench.png" alt="ServiceNow Copilot Change Intelligence agent showing the change portfolio" width="420"> | <img src="./assets/screenshots/servicenow-copilot-ux-selected-change.png" alt="ServiceNow Copilot Change Intelligence agent showing selected change details" width="420"> | <img src="./assets/screenshots/servicenow-copilot-ux-fullscreen.png" alt="ServiceNow Copilot Change Intelligence agent in fullscreen mode" width="420"> |
+| <img src="./assets/screenshots/servicenow-copilot-ux-workbench.png" alt="Copilot UX component showing the update portfolio" width="420"> | <img src="./assets/screenshots/servicenow-copilot-ux-selected-change.png" alt="Copilot UX component showing selected update details" width="420"> | <img src="./assets/screenshots/servicenow-copilot-ux-fullscreen.png" alt="Copilot UX component in fullscreen mode" width="420"> |
 
 These tenant test captures show portfolio filtering, record drill-down, and inline or fullscreen rendering with the same native component.
 
@@ -38,8 +68,8 @@ This repository is both a working sample and a guided lab. Complete the numbered
 By the end of the lab, you will have:
 
 1. A local SPFx 1.24.1 Copilot Component development environment.
-2. A ServiceNow-style change-intelligence UX running in Copilot Workbench.
-3. A declarative agent connected to `ServiceNowCopilotUpdatesTool`.
+2. A native update change-intelligence UX running in Copilot Workbench.
+3. A code-first declarative agent connected to the legacy-named `ServiceNowCopilotUpdatesTool`.
 4. A selected-ticket action that sends context back into the Copilot conversation.
 5. A production `.sppkg` containing both the component and the declarative agent.
 6. A tenant-wide SharePoint deployment ready for Microsoft 365 Copilot.
@@ -56,7 +86,7 @@ By the end of the lab, you will have:
 | [Lab 5](#lab-5-understand-and-customize-the-ticket-data) | Understand and modify the record contract | Modified sample data passes schema validation |
 | [Lab 6](#lab-6-build-the-component-agent-and-sharepoint-package) | Understand the source and generate production artifacts | The `.sppkg` and baseline agent ZIP are generated |
 | [Lab 7](#lab-7-deploy-to-sharepoint-and-microsoft-365-copilot) | Deploy the complete solution | App Catalog shows Enabled, Valid, and Added to all sites |
-| [Optional Lab A](#optional-lab-a-connect-live-servicenow-data) | Replace bundled records with connector data | Live data maps to the documented contract |
+| [Optional Lab A](#optional-lab-a-replace-the-bundled-records) | Replace the bundled sample records | New records map to the documented component contract |
 | [Optional Lab B](#optional-lab-b-adapt-the-design-for-copilot-studio) | Reuse the design in Copilot Studio | You understand which rendering layer must change |
 
 > [!TIP]
@@ -66,15 +96,15 @@ By the end of the lab, you will have:
 
 ### Lab objective
 
-Understand the responsibilities of the declarative agent, callable tool, SPFx component, and ServiceNow-style data contract before changing code.
+Understand the responsibilities of the code-first declarative agent, callable tool, SPFx component, and bundled update data before changing code.
 
 ### What this sample demonstrates
 
 - SPFx `CopilotComponent` with `copilotType: "Ux"`
 - Declarative Microsoft 365 Copilot agent
 - Zod tool-properties schema
-- ServiceNow-style connector contract
-- Existing Copilot Roadmap data mapped into change records
+- Structured update-record contract
+- Copilot update examples mapped into change-management records
 - Inline and fullscreen rendering
 - Time-window, product, rollout-status, and search filters
 - Change portfolio KPIs and status distribution
@@ -83,39 +113,40 @@ Understand the responsibilities of the declarative agent, callable tool, SPFx co
 - Selected-ticket submission back to the Copilot conversation
 - Model context for ticket-specific explanations and recommended next steps
 - Bundled sample data for immediate Workbench testing
-- Optional `records` property for future live connector results
+- Optional `records` property for caller-supplied records
 
 ### Architecture and request flow
 
 ```mermaid
 flowchart LR
     U[User] --> A[Declarative Copilot agent]
-    A --> T[ServiceNowCopilotUpdatesTool]
+    A --> T[Copilot UX tool]
     T --> C[SPFx Copilot UX component]
     S[Bundled Copilot update records] --> C
-    L[Future live ServiceNow action] -. same record contract .-> C
     C --> X[Inline or fullscreen change intelligence UX]
     X -->|Submit selected ticket| A
 ```
 
-The sample intentionally separates the **UX component** from the **data provider**:
+The deployed sample uses the following request flow:
 
 1. The declarative agent recognizes a change-intelligence request.
-2. It invokes `ServiceNowCopilotUpdatesTool`.
-3. The tool passes filters and optional connector records into the component.
+2. It invokes the legacy-named `ServiceNowCopilotUpdatesTool`.
+3. The tool passes the requested filters into the component.
 4. The SPFx component renders the native Copilot UX.
-5. When `records` is absent, bundled Copilot update data is used for testing.
+5. The component loads the bundled Copilot update records when `records` is absent.
+6. A user can select a record and submit that visible state back to the conversation.
 
-See [the connector contract](./docs/connector-contract.md) for field mapping.
+See [the record contract](./docs/connector-contract.md) for field definitions. The filename is retained for compatibility with the original prototype.
 
 ### Lab 0 checkpoint
 
 Before continuing, confirm that you can identify:
 
 - the **declarative agent** as the conversational orchestrator;
-- `ServiceNowCopilotUpdatesTool` as the callable action;
+- `ServiceNowCopilotUpdatesTool` as the legacy-named callable UX action;
 - the **SPFx Copilot Component** as the rendered native UI;
-- bundled JSON or a future connector as the data provider.
+- bundled JSON as the sample data provider;
+- no ServiceNow tenant, connector, API, or MCP server in the request flow.
 
 ## Lab 1: prepare your environment
 
@@ -187,10 +218,10 @@ The folders visible on the GitHub repository page are not separate applications.
 | `assets/screenshots/` | Images used by this lab guide | Add screenshots when documenting new test or deployment steps |
 | `config/` | SPFx, Copilot-agent linkage, serve, and package configuration | Change component mappings, package name, solution version, or build behavior |
 | `copilot/` | Declarative-agent source: app manifest, agent definition, plugin, instructions, and icons | Change the agent name, prompts, instructions, actions, identity, or branding |
-| `docs/` | Supporting technical documentation | Update when the connector contract or architecture changes |
+| `docs/` | Supporting technical documentation | Update when the record contract or architecture changes |
 | `samples/` | Ready-to-use Workbench property payloads | Change when adding tool parameters or lab test scenarios |
 | `scripts/` | Repository validation utilities | Extend when adding custom validation or packaging checks |
-| `src/data/` | Bundled ServiceNow-style Copilot update records | Replace or edit when changing lab data |
+| `src/data/` | Bundled Copilot update records | Replace or edit when changing lab data |
 | `src/copilotComponents/` | TypeScript, SCSS, Zod schema, and component manifest for the native UX | This is the primary UI implementation folder |
 | `teams/` | Build-generated baseline declarative-agent ZIP | Do not hand-edit; regenerate with `npm run build` |
 | `sharepoint/solution/` | Build-generated `.sppkg` and diagnostic package contents | Upload the `.sppkg`; do not hand-edit generated files |
@@ -227,6 +258,8 @@ Expected output:
 ```text
 Validated 12 ServiceNow-style Copilot update records.
 ```
+
+The validation message retains the original prototype terminology. It confirms only that the bundled JSON matches the local Zod schema; it does not validate a ServiceNow connection.
 
 ## Lab 3: run the component in Copilot Workbench
 
@@ -281,7 +314,7 @@ Example:
   "timeWindowDays": 30,
   "product": "Copilot Studio",
   "status": "Generally available",
-  "connectorName": "ServiceNow Connector Sample"
+  "connectorName": "Bundled Copilot update sample"
 }
 ```
 
@@ -291,7 +324,7 @@ Expected result:
 
 - the header shows **Copilot update change intelligence**;
 - metric cards and the work queue contain records;
-- the connector badge shows **ServiceNow Connector Sample**;
+- the source badge shows **Bundled Copilot update sample**;
 - the browser console has no component compilation error.
 
 <p align="center">
@@ -376,7 +409,7 @@ To ask about a specific ticket, select its work-queue row and choose **Submit ti
 
 ### Lab objective
 
-Understand the connector contract, safely modify the bundled data, and validate changes before rebuilding the package.
+Understand the component record contract, safely modify the bundled data, and validate changes before rebuilding the package.
 
 ### Step 1: review the component input
 
@@ -389,7 +422,7 @@ The component accepts:
   product?: string;
   status?: string;
   connectorName?: string;
-  records?: ServiceNowUpdateRecord[];
+  records?: ServiceNowUpdateRecord[]; // Legacy type name retained by the prototype
 }
 ```
 
@@ -413,7 +446,7 @@ Each record contains:
 }
 ```
 
-The bundled dataset contains real Copilot update examples mapped to this contract. It is not presented as data retrieved from a live ServiceNow tenant.
+The bundled dataset contains Copilot update examples mapped to this contract. `ServiceNowUpdateRecord` is a legacy TypeScript name; the data is not retrieved from or synchronized with a ServiceNow tenant.
 
 ### Step 2: modify a lab record
 
@@ -439,21 +472,21 @@ Do not continue until validation succeeds. A schema failure identifies the recor
 - The edited record appears in Workbench after the development server rebuilds.
 - Filtering and ticket submission still work with the edited record.
 
-## Optional Lab A: connect live ServiceNow data
+## Optional Lab A: replace the bundled records
 
 ### Lab objective
 
-Replace bundled records with authorized live data without redesigning the Copilot UX component.
+Replace or extend the bundled lab records without changing the visual architecture.
 
-To replace bundled data:
+For a self-contained variation of this lab:
 
-1. Create a ServiceNow connector, API plugin, or secured intermediary API.
-2. Retrieve the desired change/update records.
-3. Map the response to the documented record contract.
-4. Pass the resulting array to the component’s `records` property.
-5. Keep authentication and secrets in the connector or API layer—not in component properties.
+1. Prepare records that match the documented record contract.
+2. Replace or extend `src/data/copilotUpdates.sample.json`.
+3. Run `npm run validate:sample`.
+4. Test filtering, selection, and ticket submission in Copilot Workbench.
+5. Rebuild the `.sppkg`.
 
-The component requires no redesign when the provider changes because the record contract remains stable.
+The optional `records` property also establishes an extension boundary for a future authorized provider, but this repository does not implement, configure, or validate any live connector, ServiceNow API, or MCP integration.
 
 ## Lab 6: build the component, agent, and SharePoint package
 
@@ -495,6 +528,9 @@ Use the following steps to understand or recreate the implementation.
 ### Track B: scaffold and recreate the solution
 
 Use Track B when the learning goal is to reproduce the project from an empty folder rather than modify the completed sample.
+
+> [!NOTE]
+> The generator values and code snippets below intentionally use the existing `ServiceNowCopilotUpdates` identifiers so they match the released source and package. You can rename them in a new solution, but doing so requires coordinated changes across the component manifest, agent files, configuration, filenames, and package metadata.
 
 Create a folder and run the SPFx generator:
 
@@ -539,7 +575,7 @@ const propertiesSchema = z.object({
 export default z.toJSONSchema(propertiesSchema, { target: "draft-7" });
 ```
 
-This schema becomes the input definition for `ServiceNowCopilotUpdatesTool`. The model uses the property descriptions to supply the initial period, product, status, connector name, and records.
+This schema becomes the input definition for `ServiceNowCopilotUpdatesTool`. The model uses the property descriptions to supply the initial period, product, status, source label, and optional records. The tool name is a legacy identifier and does not invoke ServiceNow.
 
 ### Step 2: implement the Copilot UX component
 
@@ -573,7 +609,7 @@ export default class ServiceNowCopilotUpdatesCopilotComponent
 
 The implementation in this repository additionally:
 
-1. Loads bundled records or accepts `records` from a future connector.
+1. Loads bundled records or accepts a caller-supplied `records` array.
 2. Applies time, product, rollout-status, and search filters.
 3. Renders KPIs, the work queue, and selected-record details.
 4. Calls `requestDisplayModeAsync("fullscreen")` for the expand action.
@@ -651,6 +687,8 @@ The declarative-agent action points to the plugin:
   ]
 }
 ```
+
+`ServiceNow Copilot Change Intelligence` is the display name in the already released package. It is retained here so the deployment steps match the tenant screenshots and release artifact. It does not indicate a configured ServiceNow capability.
 
 The instructions tell the model when to call `ServiceNowCopilotUpdatesTool`, how to map the requested filters, and how to explain a ticket submitted from the component.
 
@@ -774,7 +812,7 @@ flowchart LR
 | `temp/copilot/` | Merged declarative-agent output generated by the build |
 
 > [!IMPORTANT]
-> Do not manually upload the generated `teams/*.zip` to Teams admin center. Before SharePoint synchronization, it contains the `{{TENANT_MCP_URL}}` placeholder. Upload the `.sppkg` to SharePoint and select **Add to Teams** so SharePoint supplies the tenant-specific runtime URL.
+> Do not manually upload the generated `teams/*.zip` to Teams admin center. Before SharePoint synchronization, it contains the platform-generated `{{TENANT_MCP_URL}}` placeholder used by the native Copilot component runtime. This placeholder does not represent a custom MCP server or ServiceNow MCP integration. Upload the `.sppkg` to SharePoint and select **Add to Teams** so SharePoint supplies the tenant-specific runtime URL.
 
 ### Step 11: version and optionally publish the package
 
@@ -877,7 +915,7 @@ The clean-install flow was validated in a Microsoft 365 test tenant on November 
 The latest SharePoint package, version `1.1.0.0`, contains the selected-ticket **Submit ticket to Copilot** interaction and updated agent instructions.
 
 <p align="center">
-  <img src="./assets/screenshots/sharepoint-app-catalog-deployed.png" alt="SharePoint App Catalog showing the ServiceNow Copilot UX package enabled and added to all sites" width="1200">
+  <img src="./assets/screenshots/sharepoint-app-catalog-deployed.png" alt="SharePoint App Catalog showing the Copilot UX package enabled and added to all sites" width="1200">
 </p>
 <p align="center"><sub>Version 1.1.0.0 is enabled, valid, and added to all SharePoint sites.</sub></p>
 
@@ -910,11 +948,11 @@ The same scenario can still be implemented in Copilot Studio by retaining the da
 
 ### What can be reused
 
-- ServiceNow-style record contract and field mapping
+- Structured update-record contract and field mapping
 - Copilot update sample data
 - KPI, filter, search, work-queue, and detail-view behavior
 - Agent prompts and change-intelligence instructions
-- Live ServiceNow connector or secured API response shape
+- The general pattern for supplying validated records to an interactive UI
 
 ### What must be rebuilt
 

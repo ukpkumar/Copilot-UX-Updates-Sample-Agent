@@ -3,5 +3,5 @@
   "timeWindowDays": 30,
   "product": "Copilot Studio",
   "status": "Generally available",
-  "connectorName": "ServiceNow Connector Sample"
+  "connectorName": "Bundled Copilot update sample"
 }

@@ -198,8 +198,8 @@ Clone the working solution, install its dependencies, and understand what each r
 ### Step 1: clone and install
 
 ```powershell
-git clone https://github.com/ukpkumar/Copilot-UX-ServiceNow-Connector-Sample-Agent.git
-Set-Location .\Copilot-UX-ServiceNow-Connector-Sample-Agent
+git clone https://github.com/ukpkumar/Copilot-UX-Updates-Sample-Agent.git
+Set-Location .\Copilot-UX-Updates-Sample-Agent
 npm install
 ```
 
@@ -510,8 +510,8 @@ npm run build
 For a standalone build without completing the earlier labs:
 
 ```powershell
-git clone https://github.com/ukpkumar/Copilot-UX-ServiceNow-Connector-Sample-Agent.git
-Set-Location .\Copilot-UX-ServiceNow-Connector-Sample-Agent
+git clone https://github.com/ukpkumar/Copilot-UX-Updates-Sample-Agent.git
+Set-Location .\Copilot-UX-Updates-Sample-Agent
 npm install
 npm run validate:sample
 npm run build
@@ -847,7 +847,7 @@ Confirm that:
 Upload the combined package, enable it tenant-wide, synchronize the declarative agent, and invoke the native UX from Microsoft 365 Copilot.
 
 Download the ready-to-deploy package from the
-[v0.2.0 release](https://github.com/ukpkumar/Copilot-UX-ServiceNow-Connector-Sample-Agent/releases/tag/v0.2.0),
+[v0.2.0 release](https://github.com/ukpkumar/Copilot-UX-Updates-Sample-Agent/releases/tag/v0.2.0),
 or build it locally using the command above.
 
 ### Step 1: deploy through the SharePoint App Catalog

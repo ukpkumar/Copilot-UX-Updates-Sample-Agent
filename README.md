@@ -4,9 +4,6 @@ Native Microsoft 365 Copilot UX component built with **SharePoint Framework 1.24
 
 This implementation follows Microsoft’s native [Copilot UX component](https://learn.microsoft.com/sharepoint/dev/spfx/copilot/get-started/build-your-first-copilot-app) model. It does **not** require an MCP server, Azure Container Apps, or an API key.
 
-> [!IMPORTANT]
-> This lab does **not** connect to ServiceNow. It does not install a ServiceNow connector, call a ServiceNow API, or use a ServiceNow MCP server. The records are bundled sample data derived from public Microsoft Copilot update information. The repository name, generated package name, and some source identifiers retain `ServiceNow` from the original UI prototype; those names describe the work-queue visual style only and are not evidence of an integration.
-
 ## Why use a Copilot UX component?
 
 A normal Copilot response is primarily conversational text. A Copilot UX component adds a purpose-built visual surface inside the conversation when users need to inspect, filter, compare, or select structured information.
